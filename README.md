@@ -2,7 +2,7 @@
 
 A single-file, self-contained daily weather tracker built for the **Kent State University Geography Department Weather Project** (GEOG 2106). Track weather for any locations worldwide — data auto-fills daily via the Open-Meteo API.
 
-**[▶ Live demo](https://YOUR-USERNAME.github.io/weather-tracker/)** ← update this after setup
+**[▶ Live demo]([https://YOUR-USERNAME.github.io/weather-tracker/](https://accidentalspaceman.github.io/weather-tracker/))** ← update this after setup
 
 ---
 
