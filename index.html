@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Weather Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sky-deep:#1A3F60;--sky-dark:#2A6EA6;--sky-mid:#C3DFF0;--sky-light:#E8F4FB;
+  --ink:#0F2030;--ink-mid:#4A6478;--ink-light:#8AA3B5;
+  --border:#D0E4F0;--bg:#F0F7FC;--card:#FFF;--row-alt:#F7FBFE;--input-bg:#FAFCFE;
+  --green:#5B9E6C;--red:#C0392B;--amber:#E07B39;
+  color-scheme:light;
+}
+@media(prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --sky-deep:#7BBDE0;--sky-dark:#4A90C8;--sky-mid:#1A3F60;--sky-light:#0F2030;
+    --ink:#E8F4FB;--ink-mid:#8ABBD4;--ink-light:#4A6478;
+    --border:#1E3D54;--bg:#0A1720;--card:#0F2030;--row-alt:#111E2A;--input-bg:#0D1B28;
+    --green:#6FBA80;--red:#E05A4A;--amber:#F0943D;
+    color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+
+/* ── HEADER ── */
+header{background:linear-gradient(135deg,var(--sky-deep) 0%,var(--sky-dark) 100%);color:#fff;padding:20px 28px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header h1{margin:0;font-size:1.25rem;font-weight:600;letter-spacing:-.02em;flex:1}
+header p{margin:0;font-size:.78rem;opacity:.7;font-family:'IBM Plex Mono',monospace}
+.hdr-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hdr-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:6px;color:#fff;padding:6px 14px;font-size:.8rem;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;transition:background .15s}
+.hdr-btn:hover{background:rgba(255,255,255,.25)}
+.hdr-btn.primary{background:rgba(255,255,255,.9);color:var(--sky-dark);font-weight:500}
+.hdr-btn.primary:hover{background:#fff}
+
+/* ── STATUS BAR ── */
+.status-bar{display:flex;align-items:center;gap:8px;padding:8px 28px;font-size:.78rem;font-family:'IBM Plex Mono',monospace;border-bottom:1px solid var(--border);min-height:36px;background:var(--sky-light);color:var(--sky-dark);transition:background .3s,color .3s}
+.status-bar.error{background:#FFF0EE;color:var(--red)}
+.status-bar.success{background:#F0FAF3;color:var(--green)}
+.status-bar.idle{background:var(--card);color:var(--ink-light)}
+.spinner{width:12px;height:12px;border:2px solid var(--sky-mid);border-top-color:var(--sky-dark);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ── WEEK NAV ── */
+.week-nav{display:flex;align-items:center;gap:10px;padding:10px 28px;background:var(--card);border-bottom:1px solid var(--border);flex-wrap:wrap}
+.week-nav strong{font-size:.88rem}
+.week-nav .wr{font-size:.78rem;color:var(--ink-mid);font-family:'IBM Plex Mono',monospace}
+.nav-btn{background:none;border:1px solid var(--border);border-radius:4px;padding:3px 10px;font-size:.78rem;cursor:pointer;color:var(--ink-mid);transition:all .15s}
+.nav-btn:hover{background:var(--sky-light);color:var(--sky-dark)}
+.save-btn{margin-left:auto;background:var(--sky-dark);color:#fff;border:none;border-radius:6px;padding:6px 16px;font-size:.82rem;font-family:'IBM Plex Sans',sans-serif;font-weight:500;cursor:pointer;transition:opacity .15s}
+.save-btn:hover{opacity:.85}
+.save-ok{font-size:.78rem;color:var(--green);font-family:'IBM Plex Mono',monospace;opacity:0;transition:opacity .3s}
+.save-ok.show{opacity:1}
+.refresh-btn{background:none;border:1px solid var(--border);border-radius:4px;padding:3px 9px;font-size:.75rem;cursor:pointer;color:var(--ink-mid);transition:all .15s}
+.refresh-btn:hover{background:var(--sky-light);color:var(--sky-dark)}
+
+/* ── MAIN ── */
+main{padding:20px 28px;max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
+
+/* ── STATION CARD ── */
+.station-card{background:var(--card);border-radius:10px;border:1px solid var(--border);overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.04)}
+.station-hdr{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--border)}
+.swatch{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.station-hdr h2{margin:0;font-size:.95rem;font-weight:600}
+.station-hdr .coords{font-size:.72rem;color:var(--ink-light);font-family:'IBM Plex Mono',monospace;margin-left:4px}
+.remove-btn{margin-left:auto;background:none;border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:.72rem;cursor:pointer;color:var(--ink-light);transition:all .15s}
+.remove-btn:hover{border-color:var(--red);color:var(--red);background:#FFF0EE}
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.8rem;min-width:700px}
+thead tr{background:var(--sky-light)}
+thead th{padding:8px 10px;text-align:left;font-weight:500;color:var(--sky-dark);font-size:.75rem;white-space:nowrap;border-bottom:1px solid var(--border)}
+thead th:first-child{color:var(--ink-mid);font-size:.68rem;text-transform:uppercase;letter-spacing:.05em;width:148px}
+tbody tr:nth-child(even){background:var(--row-alt)}
+tbody tr:hover{background:var(--sky-light)}
+td{padding:6px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
+td:first-child{font-size:.72rem;color:var(--ink-mid);font-weight:500;white-space:nowrap;font-family:'IBM Plex Mono',monospace}
+.cell{background:var(--input-bg);border:1px solid transparent;border-radius:4px;padding:3px 7px;min-width:72px;width:100%;font-family:'IBM Plex Mono',monospace;font-size:.78rem;color:var(--ink);outline:none;min-height:26px;display:block;transition:border-color .15s}
+.cell:focus{border-color:var(--sky-dark);background:var(--card)}
+.cell:empty::before{content:attr(data-ph);color:var(--ink-light);pointer-events:none}
+.cell.ai{color:var(--sky-dark)}
+.today-col{background:rgba(42,110,166,.05)!important}
+.col-date{white-space:nowrap}
+.col-date .wd{font-weight:600;display:block;font-size:.75rem}
+.col-date .ds{color:var(--ink-light);font-size:.68rem;font-family:'IBM Plex Mono',monospace}
+.badge{display:inline-block;font-size:.58rem;padding:1px 4px;border-radius:3px;margin-left:3px;font-weight:500;vertical-align:middle}
+.badge.today{background:var(--sky-dark);color:#fff}
+.badge.ai{background:var(--green);color:#fff;opacity:.85}
+
+/* ── EMPTY STATE ── */
+.empty{text-align:center;padding:60px 28px;color:var(--ink-mid)}
+.empty h2{font-size:1.1rem;font-weight:500;margin:0 0 8px}
+.empty p{font-size:.85rem;margin:0 0 20px}
+.empty-btn{background:var(--sky-dark);color:#fff;border:none;border-radius:8px;padding:10px 24px;font-size:.9rem;font-family:'IBM Plex Sans',sans-serif;font-weight:500;cursor:pointer}
+
+/* ── MODAL ── */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
+.overlay.hidden{display:none}
+.modal{background:var(--card);border-radius:12px;padding:28px;width:100%;max-width:440px;box-shadow:0 16px 48px rgba(0,0,0,.2)}
+.modal h3{margin:0 0 6px;font-size:1.05rem;font-weight:600}
+.modal p{margin:0 0 20px;font-size:.82rem;color:var(--ink-mid)}
+.modal label{display:block;font-size:.8rem;font-weight:500;margin-bottom:5px;color:var(--ink-mid)}
+.modal input{width:100%;border:1px solid var(--border);border-radius:6px;padding:9px 12px;font-size:.88rem;font-family:'IBM Plex Sans',sans-serif;background:var(--input-bg);color:var(--ink);outline:none;margin-bottom:16px;transition:border-color .15s}
+.modal input:focus{border-color:var(--sky-dark)}
+.modal-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:4px}
+.modal-cancel{background:none;border:1px solid var(--border);border-radius:6px;padding:8px 16px;font-size:.85rem;cursor:pointer;color:var(--ink-mid);font-family:'IBM Plex Sans',sans-serif}
+.modal-add{background:var(--sky-dark);color:#fff;border:none;border-radius:6px;padding:8px 18px;font-size:.85rem;font-weight:500;cursor:pointer;font-family:'IBM Plex Sans',sans-serif}
+.modal-add:disabled{opacity:.5;cursor:not-allowed}
+.modal-err{font-size:.78rem;color:var(--red);margin-top:-10px;margin-bottom:10px;min-height:16px}
+
+footer{text-align:center;padding:16px 28px;font-size:.72rem;color:var(--ink-light);border-top:1px solid var(--border);margin-top:8px}
+@media(max-width:640px){
+  header,main,.week-nav,.status-bar{padding-left:14px;padding-right:14px}
+  header h1{font-size:1.05rem}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🌤 Weather Tracker</h1>
+    <p id="stationCount">0 stations · auto-updated daily</p>
+  </div>
+  <div class="hdr-right">
+    <button class="hdr-btn" id="refreshBtn">↺ Refresh today</button>
+    <button class="hdr-btn primary" id="addBtn">+ Add location</button>
+  </div>
+</header>
+
+<div class="status-bar idle" id="statusBar">
+  <span id="statusSpinner" style="display:none" class="spinner"></span>
+  <span id="statusMsg">Open the tracker each day to auto-fill today's weather.</span>
+</div>
+
+<div class="week-nav">
+  <button class="nav-btn" id="prevWeek">← Prev</button>
+  <strong id="weekLabel"></strong>
+  <button class="nav-btn" id="nextWeek">Next →</button>
+  <span class="wr" id="weekRange"></span>
+  <span class="save-ok" id="saveOk">Saved ✓</span>
+  <button class="save-btn" id="saveBtn">Save entries</button>
+</div>
+
+<main id="mainContent"></main>
+<footer>AI-filled values shown in <span style="color:var(--sky-dark)">blue</span> · Click any cell to override · Saves locally in your browser</footer>
+
+<!-- Add location modal -->
+<div class="overlay hidden" id="overlay">
+  <div class="modal">
+    <h3>Add a location</h3>
+    <p>Enter any city, region, or place — the AI will look it up each day.</p>
+    <label>Location name</label>
+    <input type="text" id="locInput" placeholder="e.g. Denver, Colorado" autocomplete="off">
+    <div class="modal-err" id="modalErr"></div>
+    <div class="modal-btns">
+      <button class="modal-cancel" id="cancelBtn">Cancel</button>
+      <button class="modal-add" id="confirmAddBtn">Add location</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── CONSTANTS ──────────────────────────────────────────────────────────────
+const ROWS = [
+  {key:'time',        label:'Time of Reading'},
+  {key:'temperature', label:'Temperature'},
+  {key:'precipitation',label:'Precipitation'},
+  {key:'humidity',   label:'Humidity'},
+  {key:'pressure',   label:'Pressure'},
+  {key:'wind',       label:'Wind Dir. & Speed'},
+  {key:'minTemp',    label:'Min Temperature'},
+  {key:'maxTemp',    label:'Max Temperature'},
+  {key:'tempRange',  label:'Daily Temp Range'},
+  {key:'sky',        label:'Sky Conditions'},
+];
+const DAY_NAMES=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTH_NAMES=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+// Monday of the current week (or nearest past Monday)
+function thisMonday(){
+  const d=new Date(); d.setHours(0,0,0,0);
+  const day=d.getDay(); // 0=Sun
+  d.setDate(d.getDate()-(day===0?6:day-1));
+  return d;
+}
+const BASE_MONDAY=thisMonday();
+
+// ── STATE ──────────────────────────────────────────────────────────────────
+let weekOffset=0;
+let stations=[]; // [{id,name,color}]
+let userData={};  // storageKey -> value
+let aiData={};    // stationId__dateKey -> {temperature,...}
+
+const PALETTE=[
+  '#2A6EA6','#E07B39','#5B9E6C','#9B59B6','#E74C3C',
+  '#16A085','#D4AC0D','#2980B9','#C0392B','#8E44AD',
+];
+
+function loadState(){
+  try{
+    const s=localStorage.getItem('wt_stations');
+    if(s) stations=JSON.parse(s);
+    const u=localStorage.getItem('wt_user');
+    if(u) userData=JSON.parse(u);
+    const a=localStorage.getItem('wt_ai');
+    if(a) aiData=JSON.parse(a);
+  }catch(e){}
+  // Default stations if first run
+  if(!stations.length){
+    stations=[
+      {id:'s0',name:'Kent, Ohio',       color:PALETTE[0]},
+      {id:'s1',name:'Athens, Georgia',  color:PALETTE[1]},
+    ];
+    saveStations();
+  }
+}
+
+function saveStations(){ try{localStorage.setItem('wt_stations',JSON.stringify(stations));}catch(e){} }
+function saveUserData(){ try{localStorage.setItem('wt_user',JSON.stringify(userData));}catch(e){} }
+function saveAiData(){   try{localStorage.setItem('wt_ai',JSON.stringify(aiData));}catch(e){} }
+
+// ── DATE HELPERS ───────────────────────────────────────────────────────────
+function addDays(d,n){const r=new Date(d);r.setDate(r.getDate()+n);return r;}
+function dateKey(d){return d.toISOString().slice(0,10);}
+function todayKey(){return new Date().toISOString().slice(0,10);}
+function getWeekDates(off){const m=addDays(BASE_MONDAY,off*7);return Array.from({length:7},(_,i)=>addDays(m,i));}
+function fmtLong(d){return `${DAY_NAMES[d.getDay()]} ${MONTH_NAMES[d.getMonth()]} ${d.getDate()}`;}
+function fmtShort(d){return `${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;}
+
+// ── STATUS BAR ─────────────────────────────────────────────────────────────
+function setStatus(msg,state='loading'){
+  const bar=document.getElementById('statusBar');
+  const sp=document.getElementById('statusSpinner');
+  const txt=document.getElementById('statusMsg');
+  bar.className='status-bar '+(state==='loading'?'':state);
+  sp.style.display=state==='loading'?'':'none';
+  txt.textContent=msg;
+}
+
+// ── AI FETCH ───────────────────────────────────────────────────────────────
+let sample=null;
+async function getSample(){
+  if(sample) return sample;
+  sample=await window.claude?.use('sample');
+  return sample;
+}
+
+async function fetchWeatherForDay(dateStr, stationNames, force){
+  const cacheKey=`fetched__${dateStr}__${stationNames.map(s=>s.id).join('-')}`;
+  if(!force && aiData[cacheKey]) return false; // already done
+
+  const s=await getSample();
+  if(!s){
+    setStatus('Auto-fill unavailable — fill in readings manually.','error');
+    return false;
+  }
+
+  setStatus(`Fetching weather for ${stationNames.length} location${stationNames.length>1?'s':''}…`,'loading');
+
+  const locationList=stationNames.map((st,i)=>`${i+1}. id="${st.id}", name="${st.name}"`).join('\n');
+
+  const prompt=`Today is ${dateStr}. Return ONLY a valid JSON object — no markdown, no explanation.
+
+Provide realistic current weather for each location in Fahrenheit.
+
+Locations:
+${locationList}
+
+Required format (one key per location id):
+{
+${stationNames.map(st=>`  "${st.id}": {
+    "time": "current local time, e.g. 12:00 PM",
+    "temperature": "current temp, e.g. 65°F",
+    "precipitation": "today so far, e.g. 0.0 in",
+    "humidity": "e.g. 45%",
+    "pressure": "e.g. 30.12 inHg",
+    "wind": "e.g. NW 8 mph",
+    "minTemp": "forecast low, e.g. 37°F",
+    "maxTemp": "forecast high, e.g. 68°F",
+    "tempRange": "max minus min, e.g. 31°F",
+    "sky": "e.g. Partly cloudy"
+  }`).join(',\n')}
+}`;
+
+  try{
+    const result=await s(prompt,{modelTier:'quick',cache:false});
+    let text=result.text.trim().replace(/^```json|^```|```$/gm,'').trim();
+    const parsed=JSON.parse(text);
+    stationNames.forEach(st=>{
+      if(parsed[st.id]) aiData[`${st.id}__${dateStr}`]=parsed[st.id];
+    });
+    aiData[cacheKey]=true;
+    saveAiData();
+    setStatus(`✓ Weather auto-filled for ${dateStr} — click any cell to override`,'success');
+    return true;
+  }catch(err){
+    setStatus('Could not parse weather data — fill in manually.','error');
+    console.error(err);
+    return false;
+  }
+}
+
+async function fetchToday(force){
+  const today=todayKey();
+  const fetched=await fetchWeatherForDay(today,stations,force);
+  if(fetched) render();
+}
+
+// ── RENDER ─────────────────────────────────────────────────────────────────
+function render(){
+  const dates=getWeekDates(weekOffset);
+  const today=todayKey();
+
+  document.getElementById('weekLabel').textContent=`Week of ${fmtLong(dates[0])}`;
+  document.getElementById('weekRange').textContent=`${fmtShort(dates[0])} – ${fmtShort(dates[6])}`;
+  document.getElementById('stationCount').textContent=`${stations.length} station${stations.length!==1?'s':''} · auto-updated daily`;
+
+  const content=document.getElementById('mainContent');
+  content.innerHTML='';
+
+  if(!stations.length){
+    content.innerHTML=`<div class="empty">
+      <h2>No locations yet</h2>
+      <p>Add your first location to start tracking weather.</p>
+      <button class="empty-btn" onclick="openModal()">+ Add location</button>
+    </div>`;
+    return;
+  }
+
+  stations.forEach((station,si)=>{
+    const card=document.createElement('div');
+    card.className='station-card';
+
+    // Header
+    const hdr=document.createElement('div');
+    hdr.className='station-hdr';
+    hdr.innerHTML=`
+      <div class="swatch" style="background:${station.color}"></div>
+      <h2>${escHtml(station.name)}</h2>
+      <button class="remove-btn" data-sid="${station.id}">Remove</button>`;
+    card.appendChild(hdr);
+
+    // Table
+    const wrap=document.createElement('div');
+    wrap.className='table-wrap';
+    const tbl=document.createElement('table');
+
+    // thead
+    const thead=document.createElement('thead');
+    let th='<tr><th>Measurement</th>';
+    dates.forEach(d=>{
+      const dk=dateKey(d);
+      const isToday=dk===today;
+      const hasAI=!!aiData[`${station.id}__${dk}`];
+      th+=`<th class="${isToday?'today-col':''}"><div class="col-date">
+        <span class="wd">${DAY_NAMES[d.getDay()]}${isToday?'<span class="badge today">today</span>':''}${hasAI?'<span class="badge ai">AI</span>':''}</span>
+        <span class="ds">${fmtShort(d)}</span>
+      </div></th>`;
+    });
+    th+='</tr>';
+    thead.innerHTML=th;
+    tbl.appendChild(thead);
+
+    // tbody
+    const tbody=document.createElement('tbody');
+    ROWS.forEach(row=>{
+      const tr=document.createElement('tr');
+      tr.innerHTML=`<td>${row.label}</td>`;
+      dates.forEach(d=>{
+        const dk=dateKey(d);
+        const isToday=dk===today;
+        const td=document.createElement('td');
+        if(isToday) td.classList.add('today-col');
+
+        const sk=`${station.id}__${dk}__${row.key}`;
+        const saved=userData[sk];
+        const aiVal=aiData[`${station.id}__${dk}`]?.[row.key];
+
+        const el=document.createElement('div');
+        el.className='cell'+(saved===undefined&&aiVal?' ai':'');
+        el.contentEditable='true';
+        el.dataset.key=sk;
+        el.dataset.ph='—';
+        el.textContent=saved!==undefined?saved:(aiVal||'');
+        el.addEventListener('focus',()=>el.classList.remove('ai'));
+        td.appendChild(el);
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    tbl.appendChild(tbody);
+    wrap.appendChild(tbl);
+    card.appendChild(wrap);
+    content.appendChild(card);
+  });
+
+  // Remove buttons
+  content.querySelectorAll('.remove-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const sid=btn.dataset.sid;
+      if(confirm('Remove this location?')){
+        stations=stations.filter(s=>s.id!==sid);
+        saveStations();
+        render();
+      }
+    });
+  });
+}
+
+// ── SAVE ───────────────────────────────────────────────────────────────────
+document.getElementById('saveBtn').addEventListener('click',()=>{
+  document.querySelectorAll('.cell').forEach(el=>{
+    const k=el.dataset.key, v=el.textContent.trim();
+    if(v&&v!=='—') userData[k]=v; else delete userData[k];
+  });
+  saveUserData();
+  const ok=document.getElementById('saveOk');
+  ok.classList.add('show');
+  setTimeout(()=>ok.classList.remove('show'),2000);
+});
+
+// ── WEEK NAV ───────────────────────────────────────────────────────────────
+document.getElementById('prevWeek').addEventListener('click',()=>{weekOffset--;render();});
+document.getElementById('nextWeek').addEventListener('click',()=>{weekOffset++;render();});
+document.getElementById('refreshBtn').addEventListener('click',()=>fetchToday(true).then(()=>render()));
+
+// ── MODAL ──────────────────────────────────────────────────────────────────
+function openModal(){ document.getElementById('overlay').classList.remove('hidden'); document.getElementById('locInput').value=''; document.getElementById('modalErr').textContent=''; document.getElementById('locInput').focus(); }
+function closeModal(){ document.getElementById('overlay').classList.add('hidden'); }
+
+document.getElementById('addBtn').addEventListener('click',openModal);
+document.getElementById('cancelBtn').addEventListener('click',closeModal);
+document.getElementById('overlay').addEventListener('click',e=>{ if(e.target===document.getElementById('overlay')) closeModal(); });
+
+document.getElementById('locInput').addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('confirmAddBtn').click(); });
+
+document.getElementById('confirmAddBtn').addEventListener('click',async()=>{
+  const raw=document.getElementById('locInput').value.trim();
+  const err=document.getElementById('modalErr');
+  if(!raw){ err.textContent='Please enter a location name.'; return; }
+
+  const id='s'+Date.now();
+  const color=PALETTE[stations.length%PALETTE.length];
+  stations.push({id,name:raw,color});
+  saveStations();
+  closeModal();
+  render();
+
+  // Fetch weather for new station for today
+  const today=todayKey();
+  const newStation=stations.find(s=>s.id===id);
+  if(newStation){
+    setStatus(`Fetching weather for ${raw}…`,'loading');
+    await fetchWeatherForDay(today,[newStation],true);
+    render();
+  }
+});
+
+// ── UTILS ──────────────────────────────────────────────────────────────────
+function escHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ── INIT ───────────────────────────────────────────────────────────────────
+loadState();
+render();
+fetchToday(false);
+</script>
+</body>
+</html>
