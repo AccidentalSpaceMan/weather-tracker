@@ -4,8 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Weather Tracker</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@300;400;500;600&display=swap');
 :root {
   --sky-deep:#1A3F60;--sky-dark:#2A6EA6;--sky-mid:#C3DFF0;--sky-light:#E8F4FB;
   --ink:#0F2030;--ink-mid:#4A6478;--ink-light:#8AA3B5;
@@ -14,7 +14,7 @@
   color-scheme:light;
 }
 @media(prefers-color-scheme:dark){
-  :root:not([data-theme="light"]){
+  :root{
     --sky-deep:#7BBDE0;--sky-dark:#4A90C8;--sky-mid:#1A3F60;--sky-light:#0F2030;
     --ink:#E8F4FB;--ink-mid:#8ABBD4;--ink-light:#4A6478;
     --border:#1E3D54;--bg:#0A1720;--card:#0F2030;--row-alt:#111E2A;--input-bg:#0D1B28;
@@ -24,50 +24,56 @@
 }
 *,*::before,*::after{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{font-family:'IBM Plex Sans',sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+body{font-family:'IBM Plex Sans',system-ui,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 
-/* ── HEADER ── */
 header{background:linear-gradient(135deg,var(--sky-deep) 0%,var(--sky-dark) 100%);color:#fff;padding:20px 28px 18px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
 header h1{margin:0;font-size:1.25rem;font-weight:600;letter-spacing:-.02em;flex:1}
-header p{margin:0;font-size:.78rem;opacity:.7;font-family:'IBM Plex Mono',monospace}
+.hdr-sub{margin:0;font-size:.78rem;opacity:.7;font-family:'IBM Plex Mono',monospace}
 .hdr-right{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.hdr-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:6px;color:#fff;padding:6px 14px;font-size:.8rem;cursor:pointer;font-family:'IBM Plex Sans',sans-serif;transition:background .15s}
+.hdr-btn{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:6px;color:#fff;padding:6px 14px;font-size:.8rem;cursor:pointer;font-family:inherit;transition:background .15s}
 .hdr-btn:hover{background:rgba(255,255,255,.25)}
 .hdr-btn.primary{background:rgba(255,255,255,.9);color:var(--sky-dark);font-weight:500}
 .hdr-btn.primary:hover{background:#fff}
+.version-badge{font-size:.65rem;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);border-radius:10px;padding:2px 7px;font-family:'IBM Plex Mono',monospace;letter-spacing:.03em}
 
-/* ── STATUS BAR ── */
 .status-bar{display:flex;align-items:center;gap:8px;padding:8px 28px;font-size:.78rem;font-family:'IBM Plex Mono',monospace;border-bottom:1px solid var(--border);min-height:36px;background:var(--sky-light);color:var(--sky-dark);transition:background .3s,color .3s}
 .status-bar.error{background:#FFF0EE;color:var(--red)}
 .status-bar.success{background:#F0FAF3;color:var(--green)}
+.status-bar.warn{background:#FFF8EE;color:var(--amber)}
 .status-bar.idle{background:var(--card);color:var(--ink-light)}
 .spinner{width:12px;height:12px;border:2px solid var(--sky-mid);border-top-color:var(--sky-dark);border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
 @keyframes spin{to{transform:rotate(360deg)}}
 
-/* ── WEEK NAV ── */
 .week-nav{display:flex;align-items:center;gap:10px;padding:10px 28px;background:var(--card);border-bottom:1px solid var(--border);flex-wrap:wrap}
 .week-nav strong{font-size:.88rem}
 .week-nav .wr{font-size:.78rem;color:var(--ink-mid);font-family:'IBM Plex Mono',monospace}
-.nav-btn{background:none;border:1px solid var(--border);border-radius:4px;padding:3px 10px;font-size:.78rem;cursor:pointer;color:var(--ink-mid);transition:all .15s}
+.nav-btn{background:none;border:1px solid var(--border);border-radius:4px;padding:3px 10px;font-size:.78rem;cursor:pointer;color:var(--ink-mid);transition:all .15s;font-family:inherit}
 .nav-btn:hover{background:var(--sky-light);color:var(--sky-dark)}
-.save-btn{margin-left:auto;background:var(--sky-dark);color:#fff;border:none;border-radius:6px;padding:6px 16px;font-size:.82rem;font-family:'IBM Plex Sans',sans-serif;font-weight:500;cursor:pointer;transition:opacity .15s}
+.right-controls{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.save-btn{background:var(--sky-dark);color:#fff;border:none;border-radius:6px;padding:6px 16px;font-size:.82rem;font-family:inherit;font-weight:500;cursor:pointer;transition:opacity .15s}
 .save-btn:hover{opacity:.85}
+.csv-btn{background:var(--green);color:#fff;border:none;border-radius:6px;padding:6px 14px;font-size:.82rem;font-family:inherit;font-weight:500;cursor:pointer;transition:opacity .15s}
+.csv-btn:hover{opacity:.85}
+.icon-btn{background:none;border:1px solid var(--border);border-radius:4px;padding:3px 9px;font-size:.75rem;cursor:pointer;color:var(--ink-mid);transition:all .15s;font-family:inherit}
+.icon-btn:hover{background:var(--sky-light);color:var(--sky-dark)}
 .save-ok{font-size:.78rem;color:var(--green);font-family:'IBM Plex Mono',monospace;opacity:0;transition:opacity .3s}
 .save-ok.show{opacity:1}
-.refresh-btn{background:none;border:1px solid var(--border);border-radius:4px;padding:3px 9px;font-size:.75rem;cursor:pointer;color:var(--ink-mid);transition:all .15s}
-.refresh-btn:hover{background:var(--sky-light);color:var(--sky-dark)}
 
-/* ── MAIN ── */
 main{padding:20px 28px;max-width:1500px;margin:0 auto;display:flex;flex-direction:column;gap:28px}
 
-/* ── STATION CARD ── */
 .station-card{background:var(--card);border-radius:10px;border:1px solid var(--border);overflow:hidden;box-shadow:0 2px 6px rgba(0,0,0,.04)}
 .station-hdr{display:flex;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--border)}
 .swatch{width:10px;height:10px;border-radius:50%;flex-shrink:0}
 .station-hdr h2{margin:0;font-size:.95rem;font-weight:600}
-.station-hdr .coords{font-size:.72rem;color:var(--ink-light);font-family:'IBM Plex Mono',monospace;margin-left:4px}
-.remove-btn{margin-left:auto;background:none;border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:.72rem;cursor:pointer;color:var(--ink-light);transition:all .15s}
+.station-hdr .loc-detail{font-size:.72rem;color:var(--ink-light);font-family:'IBM Plex Mono',monospace;margin-left:4px}
+.station-hdr .hdr-actions{margin-left:auto;display:flex;gap:6px;align-items:center}
+.remove-btn{background:none;border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:.72rem;cursor:pointer;color:var(--ink-light);transition:all .15s;font-family:inherit}
 .remove-btn:hover{border-color:var(--red);color:var(--red);background:#FFF0EE}
+.refetch-btn,.backfill-btn{background:none;border:1px solid var(--border);border-radius:4px;padding:2px 8px;font-size:.72rem;cursor:pointer;color:var(--ink-mid);transition:all .15s;font-family:inherit}
+.refetch-btn:hover,.backfill-btn:hover{background:var(--sky-light);color:var(--sky-dark)}
+.backfill-btn{border-color:var(--amber);color:var(--amber)}
+.backfill-btn:hover{background:#FFF8EE;border-color:var(--amber)}
+
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:.8rem;min-width:700px}
 thead tr{background:var(--sky-light)}
@@ -77,42 +83,48 @@ tbody tr:nth-child(even){background:var(--row-alt)}
 tbody tr:hover{background:var(--sky-light)}
 td{padding:6px 10px;border-bottom:1px solid var(--border);vertical-align:middle}
 td:first-child{font-size:.72rem;color:var(--ink-mid);font-weight:500;white-space:nowrap;font-family:'IBM Plex Mono',monospace}
-.cell{background:var(--input-bg);border:1px solid transparent;border-radius:4px;padding:3px 7px;min-width:72px;width:100%;font-family:'IBM Plex Mono',monospace;font-size:.78rem;color:var(--ink);outline:none;min-height:26px;display:block;transition:border-color .15s}
+.cell{background:var(--input-bg);border:1px solid transparent;border-radius:4px;padding:3px 7px;min-width:72px;width:100%;font-family:'IBM Plex Mono',monospace;font-size:.78rem;color:var(--ink);outline:none;min-height:26px;display:block;transition:border-color .15s,background .15s}
 .cell:focus{border-color:var(--sky-dark);background:var(--card)}
 .cell:empty::before{content:attr(data-ph);color:var(--ink-light);pointer-events:none}
-.cell.ai{color:var(--sky-dark)}
+.cell.api-filled{color:var(--sky-dark)}
+.cell.hist-filled{color:var(--amber)}
 .today-col{background:rgba(42,110,166,.05)!important}
 .col-date{white-space:nowrap}
 .col-date .wd{font-weight:600;display:block;font-size:.75rem}
 .col-date .ds{color:var(--ink-light);font-size:.68rem;font-family:'IBM Plex Mono',monospace}
 .badge{display:inline-block;font-size:.58rem;padding:1px 4px;border-radius:3px;margin-left:3px;font-weight:500;vertical-align:middle}
 .badge.today{background:var(--sky-dark);color:#fff}
-.badge.ai{background:var(--green);color:#fff;opacity:.85}
+.badge.api{background:var(--green);color:#fff;opacity:.85}
+.badge.hist{background:var(--amber);color:#fff;opacity:.85}
+.badge.missing{background:var(--red);color:#fff;opacity:.7}
 
-/* ── EMPTY STATE ── */
+.wu-note{display:flex;align-items:flex-start;gap:8px;background:#FFF8EE;border:1px solid #FFE0B0;border-radius:8px;padding:10px 14px;font-size:.78rem;color:#7A5000;margin:0 28px 0}
+.wu-note strong{font-weight:600}
+
 .empty{text-align:center;padding:60px 28px;color:var(--ink-mid)}
 .empty h2{font-size:1.1rem;font-weight:500;margin:0 0 8px}
 .empty p{font-size:.85rem;margin:0 0 20px}
-.empty-btn{background:var(--sky-dark);color:#fff;border:none;border-radius:8px;padding:10px 24px;font-size:.9rem;font-family:'IBM Plex Sans',sans-serif;font-weight:500;cursor:pointer}
+.empty-btn{background:var(--sky-dark);color:#fff;border:none;border-radius:8px;padding:10px 24px;font-size:.9rem;font-family:inherit;font-weight:500;cursor:pointer}
 
-/* ── MODAL ── */
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center;z-index:100;padding:20px}
 .overlay.hidden{display:none}
 .modal{background:var(--card);border-radius:12px;padding:28px;width:100%;max-width:440px;box-shadow:0 16px 48px rgba(0,0,0,.2)}
 .modal h3{margin:0 0 6px;font-size:1.05rem;font-weight:600}
 .modal p{margin:0 0 20px;font-size:.82rem;color:var(--ink-mid)}
 .modal label{display:block;font-size:.8rem;font-weight:500;margin-bottom:5px;color:var(--ink-mid)}
-.modal input{width:100%;border:1px solid var(--border);border-radius:6px;padding:9px 12px;font-size:.88rem;font-family:'IBM Plex Sans',sans-serif;background:var(--input-bg);color:var(--ink);outline:none;margin-bottom:16px;transition:border-color .15s}
+.modal input{width:100%;border:1px solid var(--border);border-radius:6px;padding:9px 12px;font-size:.88rem;font-family:inherit;background:var(--input-bg);color:var(--ink);outline:none;margin-bottom:4px;transition:border-color .15s}
 .modal input:focus{border-color:var(--sky-dark)}
-.modal-btns{display:flex;gap:10px;justify-content:flex-end;margin-top:4px}
-.modal-cancel{background:none;border:1px solid var(--border);border-radius:6px;padding:8px 16px;font-size:.85rem;cursor:pointer;color:var(--ink-mid);font-family:'IBM Plex Sans',sans-serif}
-.modal-add{background:var(--sky-dark);color:#fff;border:none;border-radius:6px;padding:8px 18px;font-size:.85rem;font-weight:500;cursor:pointer;font-family:'IBM Plex Sans',sans-serif}
+.modal-hint{font-size:.75rem;color:var(--ink-light);margin-bottom:16px}
+.modal-err{font-size:.78rem;color:var(--red);min-height:18px;margin-bottom:8px}
+.modal-btns{display:flex;gap:10px;justify-content:flex-end}
+.modal-cancel{background:none;border:1px solid var(--border);border-radius:6px;padding:8px 16px;font-size:.85rem;cursor:pointer;color:var(--ink-mid);font-family:inherit}
+.modal-add{background:var(--sky-dark);color:#fff;border:none;border-radius:6px;padding:8px 18px;font-size:.85rem;font-weight:500;cursor:pointer;font-family:inherit;display:flex;align-items:center;gap:6px}
 .modal-add:disabled{opacity:.5;cursor:not-allowed}
-.modal-err{font-size:.78rem;color:var(--red);margin-top:-10px;margin-bottom:10px;min-height:16px}
+.modal-spinner{width:11px;height:11px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:none}
 
 footer{text-align:center;padding:16px 28px;font-size:.72rem;color:var(--ink-light);border-top:1px solid var(--border);margin-top:8px}
 @media(max-width:640px){
-  header,main,.week-nav,.status-bar{padding-left:14px;padding-right:14px}
+  header,main,.week-nav,.status-bar,.wu-note{padding-left:14px;padding-right:14px}
   header h1{font-size:1.05rem}
 }
 </style>
@@ -121,8 +133,8 @@ footer{text-align:center;padding:16px 28px;font-size:.72rem;color:var(--ink-ligh
 
 <header>
   <div>
-    <h1>🌤 Weather Tracker</h1>
-    <p id="stationCount">0 stations · auto-updated daily</p>
+    <h1>🌤 Weather Tracker <span class="version-badge">v2.0</span></h1>
+    <p class="hdr-sub" id="stationCount">Loading…</p>
   </div>
   <div class="hdr-right">
     <button class="hdr-btn" id="refreshBtn">↺ Refresh today</button>
@@ -130,9 +142,14 @@ footer{text-align:center;padding:16px 28px;font-size:.72rem;color:var(--ink-ligh
   </div>
 </header>
 
+<div class="wu-note">
+  <span>⚠️</span>
+  <span><strong>Reminder:</strong> Auto-filled values come from Open-Meteo forecasts. Your assignment asks for <strong>actual</strong> observed values from <a href="https://www.wunderground.com/" target="_blank" style="color:var(--amber)">Weather Underground</a>'s Almanac section. Always verify and correct the highlighted cells before saving.</span>
+</div>
+
 <div class="status-bar idle" id="statusBar">
-  <span id="statusSpinner" style="display:none" class="spinner"></span>
-  <span id="statusMsg">Open the tracker each day to auto-fill today's weather.</span>
+  <span id="statusSpinner" class="spinner" style="display:none"></span>
+  <span id="statusMsg">Open the tracker each day — weather auto-fills on load.</span>
 </div>
 
 <div class="week-nav">
@@ -140,252 +157,408 @@ footer{text-align:center;padding:16px 28px;font-size:.72rem;color:var(--ink-ligh
   <strong id="weekLabel"></strong>
   <button class="nav-btn" id="nextWeek">Next →</button>
   <span class="wr" id="weekRange"></span>
-  <span class="save-ok" id="saveOk">Saved ✓</span>
-  <button class="save-btn" id="saveBtn">Save entries</button>
+  <div class="right-controls">
+    <button class="icon-btn" id="refreshBtn2">↺ Refresh</button>
+    <button class="csv-btn" id="csvBtn">⬇ Export CSV</button>
+    <span class="save-ok" id="saveOk">Saved ✓</span>
+    <button class="save-btn" id="saveBtn">Save entries</button>
+  </div>
 </div>
 
 <main id="mainContent"></main>
-<footer>AI-filled values shown in <span style="color:var(--sky-dark)">blue</span> · Click any cell to override · Saves locally in your browser</footer>
 
-<!-- Add location modal -->
+<footer>
+  v2.0 · Weather data via <a href="https://open-meteo.com/" target="_blank" style="color:var(--sky-dark)">Open-Meteo</a> (free, no API key) ·
+  <span style="color:var(--sky-dark)">Blue</span> = API forecast · <span style="color:var(--amber)">Amber</span> = historical backfill · Click any cell to edit · Tab between cells · Saves locally
+</footer>
+
 <div class="overlay hidden" id="overlay">
   <div class="modal">
     <h3>Add a location</h3>
-    <p>Enter any city, region, or place — the AI will look it up each day.</p>
-    <label>Location name</label>
+    <p>Enter any city or place — we'll look up its coordinates automatically.</p>
+    <label for="locInput">Location name</label>
     <input type="text" id="locInput" placeholder="e.g. Denver, Colorado" autocomplete="off">
+    <div class="modal-hint">Works with city names, regions, addresses, or landmarks worldwide.</div>
     <div class="modal-err" id="modalErr"></div>
     <div class="modal-btns">
       <button class="modal-cancel" id="cancelBtn">Cancel</button>
-      <button class="modal-add" id="confirmAddBtn">Add location</button>
+      <button class="modal-add" id="confirmAddBtn">
+        <span class="modal-spinner" id="modalSpinner"></span>
+        <span id="addBtnLabel">Add location</span>
+      </button>
     </div>
   </div>
 </div>
 
 <script>
-// ── CONSTANTS ──────────────────────────────────────────────────────────────
-const ROWS = [
-  {key:'time',        label:'Time of Reading'},
-  {key:'temperature', label:'Temperature'},
-  {key:'precipitation',label:'Precipitation'},
-  {key:'humidity',   label:'Humidity'},
-  {key:'pressure',   label:'Pressure'},
-  {key:'wind',       label:'Wind Dir. & Speed'},
-  {key:'minTemp',    label:'Min Temperature'},
-  {key:'maxTemp',    label:'Max Temperature'},
-  {key:'tempRange',  label:'Daily Temp Range'},
-  {key:'sky',        label:'Sky Conditions'},
-];
-const DAY_NAMES=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-const MONTH_NAMES=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+'use strict';
 
-// Monday of the current week (or nearest past Monday)
-function thisMonday(){
-  const d=new Date(); d.setHours(0,0,0,0);
-  const day=d.getDay(); // 0=Sun
-  d.setDate(d.getDate()-(day===0?6:day-1));
-  return d;
-}
-const BASE_MONDAY=thisMonday();
+const VERSION = 'v2.0';
 
-// ── STATE ──────────────────────────────────────────────────────────────────
-let weekOffset=0;
-let stations=[]; // [{id,name,color}]
-let userData={};  // storageKey -> value
-let aiData={};    // stationId__dateKey -> {temperature,...}
-
-const PALETTE=[
-  '#2A6EA6','#E07B39','#5B9E6C','#9B59B6','#E74C3C',
-  '#16A085','#D4AC0D','#2980B9','#C0392B','#8E44AD',
-];
-
-function loadState(){
-  try{
-    const s=localStorage.getItem('wt_stations');
-    if(s) stations=JSON.parse(s);
-    const u=localStorage.getItem('wt_user');
-    if(u) userData=JSON.parse(u);
-    const a=localStorage.getItem('wt_ai');
-    if(a) aiData=JSON.parse(a);
-  }catch(e){}
-  // Default stations if first run
-  if(!stations.length){
-    stations=[
-      {id:'s0',name:'Kent, Ohio',       color:PALETTE[0]},
-      {id:'s1',name:'Athens, Georgia',  color:PALETTE[1]},
-    ];
-    saveStations();
+// ── OPEN-METEO API ──────────────────────────────────────────────────────────
+async function fetchWithRetry(url, retries = 3, delayMs = 1200) {
+  for (let i = 0; i < retries; i++) {
+    try {
+      const r = await fetch(url);
+      if (r.ok) return r.json();
+      throw new Error(`HTTP ${r.status}`);
+    } catch(e) {
+      if (i === retries - 1) throw e;
+      await new Promise(res => setTimeout(res, delayMs * (i + 1)));
+    }
   }
 }
 
-function saveStations(){ try{localStorage.setItem('wt_stations',JSON.stringify(stations));}catch(e){} }
-function saveUserData(){ try{localStorage.setItem('wt_user',JSON.stringify(userData));}catch(e){} }
-function saveAiData(){   try{localStorage.setItem('wt_ai',JSON.stringify(aiData));}catch(e){} }
+async function geocode(name) {
+  const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=1&language=en&format=json`;
+  const data = await fetchWithRetry(url);
+  if (!data.results?.length) throw new Error(`Location not found: "${name}"`);
+  const res = data.results[0];
+  return {
+    lat: res.latitude, lon: res.longitude,
+    displayName: [res.name, res.admin1, res.country].filter(Boolean).join(', '),
+    timezone: res.timezone || 'auto',
+  };
+}
 
-// ── DATE HELPERS ───────────────────────────────────────────────────────────
+// Fetch forecast (future) or historical (past) depending on date
+async function fetchWeatherForDate(lat, lon, timezone, dateStr) {
+  const today = todayKey();
+  const isPast = dateStr < today;
+
+  let url;
+  if (isPast) {
+    // Historical API
+    const params = new URLSearchParams({
+      latitude: lat, longitude: lon, timezone,
+      start_date: dateStr, end_date: dateStr,
+      daily: 'temperature_2m_max,temperature_2m_min,precipitation_sum,windspeed_10m_max,winddirection_10m_dominant,weathercode',
+      hourly: 'temperature_2m,relativehumidity_2m,surface_pressure,windspeed_10m,winddirection_10m',
+      wind_speed_unit: 'mph', temperature_unit: 'fahrenheit', precipitation_unit: 'inch',
+    });
+    url = `https://archive-api.open-meteo.com/v1/archive?${params}`;
+  } else {
+    // Forecast API
+    const params = new URLSearchParams({
+      latitude: lat, longitude: lon, timezone,
+      daily: 'temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,windspeed_10m_max,winddirection_10m_dominant,weathercode',
+      hourly: 'temperature_2m,relativehumidity_2m,surface_pressure,windspeed_10m,winddirection_10m',
+      wind_speed_unit: 'mph', temperature_unit: 'fahrenheit', precipitation_unit: 'inch',
+      forecast_days: 7,
+    });
+    url = `https://api.open-meteo.com/v1/forecast?${params}`;
+  }
+
+  const data = await fetchWithRetry(url);
+  return { data, isPast };
+}
+
+function wmoToSky(code) {
+  const map = {0:'Clear',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',
+    45:'Foggy',48:'Icy fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',
+    61:'Light rain',63:'Rain',65:'Heavy rain',71:'Light snow',73:'Snow',75:'Heavy snow',
+    77:'Snow grains',80:'Light showers',81:'Showers',82:'Heavy showers',
+    85:'Snow showers',86:'Heavy snow showers',95:'Thunderstorm',
+    96:'Thunderstorm w/ hail',99:'Thunderstorm w/ heavy hail'};
+  return map[code] || `Code ${code}`;
+}
+
+function degToCompass(deg) {
+  const dirs = ['N','NNE','NE','ENE','E','ESE','SE','SSE','S','SSW','SW','WSW','W','WNW','NW','NNW'];
+  return dirs[Math.round(deg / 22.5) % 16];
+}
+
+function parseDayFromResponse(data, dateStr) {
+  const idx = data.daily.time.indexOf(dateStr);
+  if (idx === -1) return null;
+  const maxF = data.daily.temperature_2m_max[idx];
+  const minF = data.daily.temperature_2m_min[idx];
+  const precipIn = data.daily.precipitation_sum[idx];
+  const wmoCode = data.daily.weathercode[idx];
+  const windSpeed = data.daily.windspeed_10m_max[idx];
+  const windDir = data.daily.winddirection_10m_dominant[idx];
+  const noonIdx = idx * 24 + 12;
+  const tempNoon = data.hourly.temperature_2m[noonIdx];
+  const humidNoon = data.hourly.relativehumidity_2m[noonIdx];
+  const pressNoon = data.hourly.surface_pressure[noonIdx];
+  const pressInHg = pressNoon ? (pressNoon * 0.02953).toFixed(2) : null;
+  return {
+    time: '12:00 PM',
+    temperature: tempNoon != null ? `${tempNoon.toFixed(1)}°F` : '—',
+    precipitation: precipIn != null ? `${precipIn.toFixed(2)} in` : '—',
+    humidity: humidNoon != null ? `${humidNoon}%` : '—',
+    pressure: pressInHg ? `${pressInHg} inHg` : '—',
+    wind: windDir != null ? `${degToCompass(windDir)} ${(windSpeed||0).toFixed(0)} mph` : '—',
+    minTemp: `${minF.toFixed(1)}°F`,
+    maxTemp: `${maxF.toFixed(1)}°F`,
+    tempRange: `${(maxF - minF).toFixed(1)}°F`,
+    sky: wmoToSky(wmoCode),
+  };
+}
+
+// ── CONSTANTS ───────────────────────────────────────────────────────────────
+const ROWS = [
+  {key:'time',         label:'Time of Reading'},
+  {key:'temperature',  label:'Temperature'},
+  {key:'precipitation',label:'Precipitation'},
+  {key:'humidity',     label:'Humidity'},
+  {key:'pressure',     label:'Pressure'},
+  {key:'wind',         label:'Wind Dir. & Speed'},
+  {key:'minTemp',      label:'Min Temperature'},
+  {key:'maxTemp',      label:'Max Temperature'},
+  {key:'tempRange',    label:'Daily Temp Range'},
+  {key:'sky',          label:'Sky Conditions'},
+];
+const DAY_NAMES   = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MONTH_NAMES = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const PALETTE = ['#2A6EA6','#E07B39','#5B9E6C','#9B59B6','#E74C3C','#16A085','#D4AC0D','#2980B9','#8E44AD','#C0392B'];
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+let stations    = [];
+let userData    = {};
+let apiData     = {};  // stId__dateKey -> {temperature,...}
+let apiMeta     = {};  // stId__dateKey -> {isPast, fetchedAt}
+let fetchedDays = {};
+
+function loadState() {
+  try {
+    const s = localStorage.getItem('wt2_stations'); if (s) stations    = JSON.parse(s);
+    const u = localStorage.getItem('wt2_user');     if (u) userData    = JSON.parse(u);
+    const a = localStorage.getItem('wt2_api');      if (a) apiData     = JSON.parse(a);
+    const m = localStorage.getItem('wt2_apimeta'); if (m) apiMeta     = JSON.parse(m);
+    const f = localStorage.getItem('wt2_fetched');  if (f) fetchedDays = JSON.parse(f);
+  } catch(e) {}
+  if (!stations.length) {
+    stations = [
+      {id:'s0',name:'Kent, Ohio',      displayName:'Kent, Ohio, United States',      color:PALETTE[0],lat:41.1534,lon:-81.3579,timezone:'America/New_York'},
+      {id:'s1',name:'Athens, Georgia', displayName:'Athens, Georgia, United States', color:PALETTE[1],lat:33.9597,lon:-83.3760,timezone:'America/New_York'},
+    ];
+    save('stations');
+  }
+}
+
+function save(which) {
+  try {
+    if (which==='stations'||which==='all') localStorage.setItem('wt2_stations', JSON.stringify(stations));
+    if (which==='user'    ||which==='all') localStorage.setItem('wt2_user',     JSON.stringify(userData));
+    if (which==='api'     ||which==='all') localStorage.setItem('wt2_api',      JSON.stringify(apiData));
+    if (which==='apimeta' ||which==='all') localStorage.setItem('wt2_apimeta',  JSON.stringify(apiMeta));
+    if (which==='fetched' ||which==='all') localStorage.setItem('wt2_fetched',  JSON.stringify(fetchedDays));
+  } catch(e) {}
+}
+
+// ── DATE HELPERS ─────────────────────────────────────────────────────────────
+function thisMonday() {
+  const d = new Date(); d.setHours(0,0,0,0);
+  const day = d.getDay();
+  d.setDate(d.getDate() - (day===0 ? 6 : day-1));
+  return d;
+}
+const BASE_MONDAY = thisMonday();
+let weekOffset = 0;
 function addDays(d,n){const r=new Date(d);r.setDate(r.getDate()+n);return r;}
 function dateKey(d){return d.toISOString().slice(0,10);}
 function todayKey(){return new Date().toISOString().slice(0,10);}
 function getWeekDates(off){const m=addDays(BASE_MONDAY,off*7);return Array.from({length:7},(_,i)=>addDays(m,i));}
 function fmtLong(d){return `${DAY_NAMES[d.getDay()]} ${MONTH_NAMES[d.getMonth()]} ${d.getDate()}`;}
 function fmtShort(d){return `${String(d.getMonth()+1).padStart(2,'0')}/${String(d.getDate()).padStart(2,'0')}`;}
+function escHtml(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 
-// ── STATUS BAR ─────────────────────────────────────────────────────────────
-function setStatus(msg,state='loading'){
-  const bar=document.getElementById('statusBar');
-  const sp=document.getElementById('statusSpinner');
-  const txt=document.getElementById('statusMsg');
+// ── STATUS ───────────────────────────────────────────────────────────────────
+function setStatus(msg, state='loading') {
+  const bar=document.getElementById('statusBar'),sp=document.getElementById('statusSpinner'),txt=document.getElementById('statusMsg');
   bar.className='status-bar '+(state==='loading'?'':state);
   sp.style.display=state==='loading'?'':'none';
   txt.textContent=msg;
 }
 
-// ── AI FETCH ───────────────────────────────────────────────────────────────
-let sample=null;
-async function getSample(){
-  if(sample) return sample;
-  sample=await window.claude?.use('sample');
-  return sample;
+// ── FETCH ────────────────────────────────────────────────────────────────────
+async function fetchStationDay(station, dateStr, force) {
+  const key = `${station.id}__${dateStr}`;
+  if (!force && fetchedDays[key]) return false;
+
+  const { data, isPast } = await fetchWeatherForDate(station.lat, station.lon, station.timezone, dateStr);
+  const day = parseDayFromResponse(data, dateStr);
+  if (day) {
+    apiData[key] = day;
+    apiMeta[key] = { isPast, fetchedAt: Date.now() };
+    fetchedDays[key] = true;
+    save('api'); save('apimeta'); save('fetched');
+  }
+  return true;
 }
 
-async function fetchWeatherForDay(dateStr, stationNames, force){
-  const cacheKey=`fetched__${dateStr}__${stationNames.map(s=>s.id).join('-')}`;
-  if(!force && aiData[cacheKey]) return false; // already done
+async function fetchToday(force) {
+  const today = todayKey();
+  if (!stations.length) { setStatus('Add a location to start tracking.', 'idle'); return; }
+  const needed = force ? stations : stations.filter(s => !fetchedDays[`${s.id}__${today}`]);
+  if (!needed.length) { setStatus(`✓ Weather loaded for ${today} — verify values against Weather Underground`, 'success'); return; }
+  setStatus(`Fetching weather for ${needed.length} location${needed.length>1?'s':''}…`);
+  let ok=0, fail=0;
+  await Promise.allSettled(needed.map(async st => {
+    try { await fetchStationDay(st, today, true); ok++; }
+    catch(e) { console.error(st.name, e); fail++; }
+  }));
+  if (fail===0) setStatus(`✓ Auto-filled for ${today} — verify actuals at wunderground.com before saving`, 'warn');
+  else if (ok===0) setStatus('Could not reach Open-Meteo — retried 3×. Check internet connection.', 'error');
+  else setStatus(`Fetched ${ok} location${ok>1?'s':''}; ${fail} failed — fill those manually.`, 'error');
+  render();
+}
 
-  const s=await getSample();
-  if(!s){
-    setStatus('Auto-fill unavailable — fill in readings manually.','error');
-    return false;
+// ── HISTORICAL BACKFILL ───────────────────────────────────────────────────────
+async function backfillStation(station) {
+  const dates = getWeekDates(weekOffset);
+  const today = todayKey();
+  const missing = dates.filter(d => {
+    const dk = dateKey(d);
+    return dk < today && !fetchedDays[`${station.id}__${dk}`];
+  });
+  if (!missing.length) { setStatus(`No missing days to backfill for ${station.name}`, 'success'); return; }
+  setStatus(`Backfilling ${missing.length} missing day${missing.length>1?'s':''} for ${station.name}…`);
+  let ok=0, fail=0;
+  for (const d of missing) {
+    try { await fetchStationDay(station, dateKey(d), true); ok++; }
+    catch(e) { fail++; }
   }
+  if (fail===0) setStatus(`✓ Backfilled ${ok} day${ok>1?'s':''} for ${station.name} (historical data)`, 'success');
+  else setStatus(`Backfilled ${ok} day${ok>1?'s':''}; ${fail} failed for ${station.name}`, 'error');
+  render();
+}
 
-  setStatus(`Fetching weather for ${stationNames.length} location${stationNames.length>1?'s':''}…`,'loading');
+// ── CSV EXPORT ────────────────────────────────────────────────────────────────
+function exportCSV() {
+  const dates = getWeekDates(weekOffset);
+  const weekStr = `${fmtShort(dates[0])}_${fmtShort(dates[6])}`.replace(/\//g,'-');
+  let csv = '';
 
-  const locationList=stationNames.map((st,i)=>`${i+1}. id="${st.id}", name="${st.name}"`).join('\n');
+  stations.forEach(station => {
+    csv += `\n"${station.name}"\n`;
+    // Header row
+    const header = ['Measurement', ...dates.map(d => fmtShort(d))];
+    csv += header.map(h => `"${h}"`).join(',') + '\n';
 
-  const prompt=`Today is ${dateStr}. Return ONLY a valid JSON object — no markdown, no explanation.
-
-Provide realistic current weather for each location in Fahrenheit.
-
-Locations:
-${locationList}
-
-Required format (one key per location id):
-{
-${stationNames.map(st=>`  "${st.id}": {
-    "time": "current local time, e.g. 12:00 PM",
-    "temperature": "current temp, e.g. 65°F",
-    "precipitation": "today so far, e.g. 0.0 in",
-    "humidity": "e.g. 45%",
-    "pressure": "e.g. 30.12 inHg",
-    "wind": "e.g. NW 8 mph",
-    "minTemp": "forecast low, e.g. 37°F",
-    "maxTemp": "forecast high, e.g. 68°F",
-    "tempRange": "max minus min, e.g. 31°F",
-    "sky": "e.g. Partly cloudy"
-  }`).join(',\n')}
-}`;
-
-  try{
-    const result=await s(prompt,{modelTier:'quick',cache:false});
-    let text=result.text.trim().replace(/^```json|^```|```$/gm,'').trim();
-    const parsed=JSON.parse(text);
-    stationNames.forEach(st=>{
-      if(parsed[st.id]) aiData[`${st.id}__${dateStr}`]=parsed[st.id];
+    ROWS.forEach(row => {
+      const cells = [row.label];
+      dates.forEach(d => {
+        const dk = dateKey(d);
+        const sk = `${station.id}__${dk}__${row.key}`;
+        const saved  = userData[sk];
+        const apiVal = apiData[`${station.id}__${dk}`]?.[row.key];
+        const val = saved !== undefined ? saved : (apiVal || '');
+        cells.push(val);
+      });
+      csv += cells.map(c => `"${String(c).replace(/"/g,'""')}"`).join(',') + '\n';
     });
-    aiData[cacheKey]=true;
-    saveAiData();
-    setStatus(`✓ Weather auto-filled for ${dateStr} — click any cell to override`,'success');
-    return true;
-  }catch(err){
-    setStatus('Could not parse weather data — fill in manually.','error');
-    console.error(err);
-    return false;
-  }
+  });
+
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `weather_${weekStr}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
 }
 
-async function fetchToday(force){
-  const today=todayKey();
-  const fetched=await fetchWeatherForDay(today,stations,force);
-  if(fetched) render();
-}
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function render() {
+  const dates = getWeekDates(weekOffset);
+  const today = todayKey();
+  document.getElementById('weekLabel').textContent    = `Week of ${fmtLong(dates[0])}`;
+  document.getElementById('weekRange').textContent    = `${fmtShort(dates[0])} – ${fmtShort(dates[6])}`;
+  document.getElementById('stationCount').textContent = `${stations.length} station${stations.length!==1?'s':''} · auto-updated daily · ${VERSION}`;
 
-// ── RENDER ─────────────────────────────────────────────────────────────────
-function render(){
-  const dates=getWeekDates(weekOffset);
-  const today=todayKey();
+  const content = document.getElementById('mainContent');
+  content.innerHTML = '';
 
-  document.getElementById('weekLabel').textContent=`Week of ${fmtLong(dates[0])}`;
-  document.getElementById('weekRange').textContent=`${fmtShort(dates[0])} – ${fmtShort(dates[6])}`;
-  document.getElementById('stationCount').textContent=`${stations.length} station${stations.length!==1?'s':''} · auto-updated daily`;
-
-  const content=document.getElementById('mainContent');
-  content.innerHTML='';
-
-  if(!stations.length){
-    content.innerHTML=`<div class="empty">
-      <h2>No locations yet</h2>
-      <p>Add your first location to start tracking weather.</p>
-      <button class="empty-btn" onclick="openModal()">+ Add location</button>
-    </div>`;
+  if (!stations.length) {
+    content.innerHTML = `<div class="empty"><h2>No locations yet</h2><p>Add a location to start tracking weather.</p><button class="empty-btn" onclick="openModal()">+ Add location</button></div>`;
     return;
   }
 
-  stations.forEach((station,si)=>{
-    const card=document.createElement('div');
-    card.className='station-card';
+  // Collect all editable cells for tab navigation
+  const allCells = [];
 
-    // Header
-    const hdr=document.createElement('div');
-    hdr.className='station-hdr';
-    hdr.innerHTML=`
+  stations.forEach(station => {
+    const card = document.createElement('div');
+    card.className = 'station-card';
+
+    // Check for missing past days this week
+    const missingPast = dates.filter(d => {
+      const dk = dateKey(d);
+      return dk < today && !fetchedDays[`${station.id}__${dk}`];
+    }).length;
+
+    const hdr = document.createElement('div');
+    hdr.className = 'station-hdr';
+    hdr.innerHTML = `
       <div class="swatch" style="background:${station.color}"></div>
       <h2>${escHtml(station.name)}</h2>
-      <button class="remove-btn" data-sid="${station.id}">Remove</button>`;
+      <span class="loc-detail">${escHtml(station.displayName||'')}</span>
+      <div class="hdr-actions">
+        ${missingPast ? `<button class="backfill-btn" data-sid="${station.id}">⬇ Fill ${missingPast} missing</button>` : ''}
+        <button class="refetch-btn" data-sid="${station.id}">↺ Refetch</button>
+        <button class="remove-btn" data-sid="${station.id}">Remove</button>
+      </div>`;
     card.appendChild(hdr);
 
-    // Table
-    const wrap=document.createElement('div');
-    wrap.className='table-wrap';
-    const tbl=document.createElement('table');
+    const wrap = document.createElement('div');
+    wrap.className = 'table-wrap';
+    const tbl = document.createElement('table');
 
     // thead
-    const thead=document.createElement('thead');
-    let th='<tr><th>Measurement</th>';
-    dates.forEach(d=>{
-      const dk=dateKey(d);
-      const isToday=dk===today;
-      const hasAI=!!aiData[`${station.id}__${dk}`];
-      th+=`<th class="${isToday?'today-col':''}"><div class="col-date">
-        <span class="wd">${DAY_NAMES[d.getDay()]}${isToday?'<span class="badge today">today</span>':''}${hasAI?'<span class="badge ai">AI</span>':''}</span>
-        <span class="ds">${fmtShort(d)}</span>
-      </div></th>`;
+    const thead = document.createElement('thead');
+    let th = '<tr><th>Measurement</th>';
+    dates.forEach(d => {
+      const dk = dateKey(d);
+      const isToday = dk === today;
+      const isPast  = dk < today;
+      const meta    = apiMeta[`${station.id}__${dk}`];
+      const hasApi  = !!apiData[`${station.id}__${dk}`];
+      const isMissing = isPast && !hasApi;
+      let badge = '';
+      if (isToday) badge += '<span class="badge today">today</span>';
+      if (hasApi && meta?.isPast) badge += '<span class="badge hist">hist</span>';
+      else if (hasApi) badge += '<span class="badge api">API</span>';
+      if (isMissing) badge += '<span class="badge missing">!</span>';
+      th += `<th class="${isToday?'today-col':''}"><div class="col-date"><span class="wd">${DAY_NAMES[d.getDay()]}${badge}</span><span class="ds">${fmtShort(d)}</span></div></th>`;
     });
-    th+='</tr>';
-    thead.innerHTML=th;
+    th += '</tr>';
+    thead.innerHTML = th;
     tbl.appendChild(thead);
 
     // tbody
-    const tbody=document.createElement('tbody');
-    ROWS.forEach(row=>{
-      const tr=document.createElement('tr');
-      tr.innerHTML=`<td>${row.label}</td>`;
-      dates.forEach(d=>{
-        const dk=dateKey(d);
-        const isToday=dk===today;
-        const td=document.createElement('td');
-        if(isToday) td.classList.add('today-col');
-
-        const sk=`${station.id}__${dk}__${row.key}`;
-        const saved=userData[sk];
-        const aiVal=aiData[`${station.id}__${dk}`]?.[row.key];
-
-        const el=document.createElement('div');
-        el.className='cell'+(saved===undefined&&aiVal?' ai':'');
-        el.contentEditable='true';
-        el.dataset.key=sk;
-        el.dataset.ph='—';
-        el.textContent=saved!==undefined?saved:(aiVal||'');
-        el.addEventListener('focus',()=>el.classList.remove('ai'));
+    const tbody = document.createElement('tbody');
+    ROWS.forEach(row => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `<td>${row.label}</td>`;
+      dates.forEach(d => {
+        const dk = dateKey(d);
+        const td = document.createElement('td');
+        if (dk === today) td.classList.add('today-col');
+        const sk     = `${station.id}__${dk}__${row.key}`;
+        const saved  = userData[sk];
+        const apiVal = apiData[`${station.id}__${dk}`]?.[row.key];
+        const meta   = apiMeta[`${station.id}__${dk}`];
+        const el = document.createElement('div');
+        el.className = 'cell';
+        if (saved === undefined && apiVal) {
+          el.classList.add(meta?.isPast ? 'hist-filled' : 'api-filled');
+        }
+        el.contentEditable = 'true';
+        el.dataset.key = sk;
+        el.dataset.ph  = '—';
+        el.textContent = saved !== undefined ? saved : (apiVal || '');
+        el.addEventListener('focus', () => el.classList.remove('api-filled','hist-filled'));
+        // Tab navigation
+        el.addEventListener('keydown', e => {
+          if (e.key === 'Tab') {
+            e.preventDefault();
+            const idx = allCells.indexOf(el);
+            const next = allCells[e.shiftKey ? idx-1 : idx+1];
+            if (next) next.focus();
+          }
+        });
+        allCells.push(el);
         td.appendChild(el);
         tr.appendChild(td);
       });
@@ -397,72 +570,97 @@ function render(){
     content.appendChild(card);
   });
 
+  // Backfill buttons
+  content.querySelectorAll('.backfill-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const st = stations.find(s => s.id === btn.dataset.sid);
+      if (st) await backfillStation(st);
+    });
+  });
+
+  // Refetch buttons
+  content.querySelectorAll('.refetch-btn').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const st = stations.find(s => s.id === btn.dataset.sid);
+      if (!st) return;
+      setStatus(`Refetching ${st.name}…`);
+      try { await fetchStationDay(st, todayKey(), true); setStatus(`✓ ${st.name} updated`, 'success'); render(); }
+      catch(e) { setStatus(`Failed: ${e.message}`, 'error'); }
+    });
+  });
+
   // Remove buttons
-  content.querySelectorAll('.remove-btn').forEach(btn=>{
-    btn.addEventListener('click',()=>{
-      const sid=btn.dataset.sid;
-      if(confirm('Remove this location?')){
-        stations=stations.filter(s=>s.id!==sid);
-        saveStations();
-        render();
-      }
+  content.querySelectorAll('.remove-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const st = stations.find(s => s.id === btn.dataset.sid);
+      if (!st || !confirm(`Remove "${st.name}"?`)) return;
+      stations = stations.filter(s => s.id !== st.id);
+      save('stations');
+      render();
+      setStatus(stations.length ? `Removed ${st.name}` : 'Add a location to start tracking.', 'idle');
     });
   });
 }
 
-// ── SAVE ───────────────────────────────────────────────────────────────────
-document.getElementById('saveBtn').addEventListener('click',()=>{
-  document.querySelectorAll('.cell').forEach(el=>{
+// ── SAVE ─────────────────────────────────────────────────────────────────────
+function saveUserEntries() {
+  document.querySelectorAll('.cell').forEach(el => {
     const k=el.dataset.key, v=el.textContent.trim();
-    if(v&&v!=='—') userData[k]=v; else delete userData[k];
+    if (v && v!=='—') userData[k]=v; else delete userData[k];
   });
-  saveUserData();
+  save('user');
   const ok=document.getElementById('saveOk');
   ok.classList.add('show');
   setTimeout(()=>ok.classList.remove('show'),2000);
-});
+}
+document.getElementById('saveBtn').addEventListener('click', saveUserEntries);
+document.getElementById('csvBtn').addEventListener('click', exportCSV);
 
-// ── WEEK NAV ───────────────────────────────────────────────────────────────
-document.getElementById('prevWeek').addEventListener('click',()=>{weekOffset--;render();});
-document.getElementById('nextWeek').addEventListener('click',()=>{weekOffset++;render();});
-document.getElementById('refreshBtn').addEventListener('click',()=>fetchToday(true).then(()=>render()));
+// ── WEEK NAV ──────────────────────────────────────────────────────────────────
+document.getElementById('prevWeek').addEventListener('click', ()=>{weekOffset--;render();});
+document.getElementById('nextWeek').addEventListener('click', ()=>{weekOffset++;render();});
+const doRefresh = () => fetchToday(true).then(()=>render());
+document.getElementById('refreshBtn').addEventListener('click', doRefresh);
+document.getElementById('refreshBtn2').addEventListener('click', doRefresh);
 
-// ── MODAL ──────────────────────────────────────────────────────────────────
-function openModal(){ document.getElementById('overlay').classList.remove('hidden'); document.getElementById('locInput').value=''; document.getElementById('modalErr').textContent=''; document.getElementById('locInput').focus(); }
-function closeModal(){ document.getElementById('overlay').classList.add('hidden'); }
+// ── MODAL ─────────────────────────────────────────────────────────────────────
+function openModal(){
+  document.getElementById('overlay').classList.remove('hidden');
+  document.getElementById('locInput').value='';
+  document.getElementById('modalErr').textContent='';
+  setAddBtnLoading(false);
+  setTimeout(()=>document.getElementById('locInput').focus(),50);
+}
+function closeModal(){document.getElementById('overlay').classList.add('hidden');}
+function setAddBtnLoading(loading){
+  const btn=document.getElementById('confirmAddBtn'),sp=document.getElementById('modalSpinner'),lbl=document.getElementById('addBtnLabel');
+  btn.disabled=loading; sp.style.display=loading?'':'none'; lbl.textContent=loading?'Looking up…':'Add location';
+}
+document.getElementById('addBtn').addEventListener('click', openModal);
+document.getElementById('cancelBtn').addEventListener('click', closeModal);
+document.getElementById('overlay').addEventListener('click', e=>{if(e.target===document.getElementById('overlay'))closeModal();});
+document.getElementById('locInput').addEventListener('keydown', e=>{if(e.key==='Enter')document.getElementById('confirmAddBtn').click();});
 
-document.getElementById('addBtn').addEventListener('click',openModal);
-document.getElementById('cancelBtn').addEventListener('click',closeModal);
-document.getElementById('overlay').addEventListener('click',e=>{ if(e.target===document.getElementById('overlay')) closeModal(); });
-
-document.getElementById('locInput').addEventListener('keydown',e=>{ if(e.key==='Enter') document.getElementById('confirmAddBtn').click(); });
-
-document.getElementById('confirmAddBtn').addEventListener('click',async()=>{
+document.getElementById('confirmAddBtn').addEventListener('click', async ()=>{
   const raw=document.getElementById('locInput').value.trim();
   const err=document.getElementById('modalErr');
-  if(!raw){ err.textContent='Please enter a location name.'; return; }
-
-  const id='s'+Date.now();
-  const color=PALETTE[stations.length%PALETTE.length];
-  stations.push({id,name:raw,color});
-  saveStations();
-  closeModal();
-  render();
-
-  // Fetch weather for new station for today
-  const today=todayKey();
-  const newStation=stations.find(s=>s.id===id);
-  if(newStation){
-    setStatus(`Fetching weather for ${raw}…`,'loading');
-    await fetchWeatherForDay(today,[newStation],true);
-    render();
+  if(!raw){err.textContent='Please enter a location name.';return;}
+  err.textContent=''; setAddBtnLoading(true);
+  try {
+    const geo=await geocode(raw);
+    const id='s'+Date.now(), color=PALETTE[stations.length%PALETTE.length];
+    const station={id,name:raw,displayName:geo.displayName,color,lat:geo.lat,lon:geo.lon,timezone:geo.timezone};
+    stations.push(station); save('stations'); closeModal(); render();
+    setStatus(`Fetching weather for ${geo.displayName}…`);
+    await fetchStationDay(station, todayKey(), true);
+    setStatus(`✓ ${geo.displayName} added`, 'success'); render();
+  } catch(e) {
+    err.textContent=e.message||'Could not find that location — try being more specific.';
+    setAddBtnLoading(false);
   }
 });
 
-// ── UTILS ──────────────────────────────────────────────────────────────────
-function escHtml(s){ return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
-
-// ── INIT ───────────────────────────────────────────────────────────────────
+// ── INIT ──────────────────────────────────────────────────────────────────────
 loadState();
 render();
 fetchToday(false);
